@@ -214,8 +214,7 @@ fn handle_key(app: &mut App, key: KeyEvent) {
             app.set_toast("Refreshed", false);
         }
         KeyCode::Char('t') => {
-            app.theme_kind = app.theme_kind.next();
-            app.set_toast(format!("Theme: {}", app.theme_kind.name()), false);
+            app.cycle_theme();
         }
         _ => {}
     }

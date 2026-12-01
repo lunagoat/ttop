@@ -8,6 +8,7 @@ use crate::collectors::processes::{
 };
 use crate::collectors::services::{query_service_status, run_service_action, ServiceInfo, ServiceScope};
 use crate::collectors::SystemCollector;
+use crate::config::Config;
 use crate::ui::theme::{Theme, ThemeKind};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -891,12 +892,24 @@ impl App {
                 self.set_toast(format!("Update speed: {}", self.speed.label()), false);
             }
             TopAction::CycleTheme => {
-                self.theme_kind = self.theme_kind.next();
-                self.set_toast(format!("Theme: {}", self.theme_kind.name()), false);
+                self.cycle_theme();
             }
             TopAction::ShowHelp => {
                 self.modal = Some(Modal::Help);
             }
         }
+    }
+
+    pub fn cycle_theme(&mut self) {
+        self.theme_kind = self.theme_kind.next();
+        self.save_config();
+        self.set_toast(format!("Theme: {}", self.theme_kind.name()), false);
+    }
+
+    pub fn save_config(&self) {
+        Config {
+            theme: self.theme_kind,
+        }
+        .save();
     }
 }

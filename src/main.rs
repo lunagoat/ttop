@@ -1,5 +1,6 @@
 mod app;
 mod collectors;
+mod config;
 mod input;
 mod ui;
 mod util;
@@ -17,12 +18,15 @@ use ratatui::backend::CrosstermBackend;
 use ratatui::Terminal;
 
 use crate::app::{App, Tab};
+use crate::config::Config;
 use crate::ui::theme::ThemeKind;
 
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    let cfg = Config::load();
     let mut initial_tab = Tab::Overall;
-    let mut initial_theme = ThemeKind::MicaDark;
+    let mut initial_theme = cfg.theme;
+    let mut theme_cli_override = false;
     let mut snapshot_mode = false;
 
     let mut i = 0;
@@ -51,11 +55,10 @@ fn main() -> Result<()> {
             }
             "--theme" => {
                 if let Some(th) = args.get(i + 1) {
-                    initial_theme = match th.to_lowercase().as_str() {
-                        "nord" => ThemeKind::Nord,
-                        "oled" | "dark" => ThemeKind::OledDark,
-                        _ => ThemeKind::MicaDark,
-                    };
+                    if let Some(kind) = ThemeKind::from_key(th) {
+                        initial_theme = kind;
+                        theme_cli_override = true;
+                    }
                     i += 1;
                 }
             }
@@ -109,6 +112,10 @@ fn main() -> Result<()> {
     terminal.clear()?;
 
     let run_res = run_loop(&mut terminal, &mut app);
+
+    if !theme_cli_override {
+        app.save_config();
+    }
 
     disable_raw_mode()?;
     execute!(

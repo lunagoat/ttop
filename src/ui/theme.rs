@@ -23,6 +23,23 @@ impl ThemeKind {
             ThemeKind::OledDark => "OLED Dark",
         }
     }
+
+    pub fn key(self) -> &'static str {
+        match self {
+            ThemeKind::MicaDark => "mica",
+            ThemeKind::Nord => "nord",
+            ThemeKind::OledDark => "oled",
+        }
+    }
+
+    pub fn from_key(s: &str) -> Option<Self> {
+        match s.trim().to_lowercase().as_str() {
+            "mica" | "micadark" | "mica-dark" => Some(ThemeKind::MicaDark),
+            "nord" => Some(ThemeKind::Nord),
+            "oled" | "oleddark" | "oled-dark" | "dark" => Some(ThemeKind::OledDark),
+            _ => None,
+        }
+    }
 }
 
 #[allow(dead_code)]
